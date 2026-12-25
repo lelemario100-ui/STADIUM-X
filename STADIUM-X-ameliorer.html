@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ht"><head><meta charset="utf-8">
+<meta name="theme-color" content="#071321"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STADIUM X — Football Game</title>
+<meta name="claude:search" content="A football game in Haitian Creole with a menu to choose a 3D match against the computer with a joystick and action buttons or a 3D penalty shootout. The player types a team name and picks a direction to shoot five penalties, betting demo money, with a 3D shooter and goalkeeper. Dark stadium-night look with a white goal and lime accents.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;800&display=swap">
+<style>
+:root{box-sizing:border-box;--y:#c8ff4d;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:#07142b}
+*{box-sizing:inherit}body{margin:0;min-height:100vh;color:#fff;font:16px Outfit,system-ui,sans-serif;text-align:center;background:radial-gradient(circle at 50% 0,#2b4f91,#07142b 65%)}
+main{max-width:480px;margin:auto;padding:16px}
+h1{font-size:2.4rem;font-weight:800;margin:8px 0 16px}
+label{display:block;text-align:left;font-size:.9rem}
+input,button{font:inherit;padding:12px;border-radius:14px;border:1px solid #fff3}
+input{width:100%;margin:4px 0;background:#ffffff14;color:#fff}
+button{background:var(--y);color:#07142b;font-weight:800;border:0;width:100%}
+p{font-size:1.1rem}#cash{font-size:2rem;color:var(--y);display:block}
+#goal{position:relative;margin:16px 0 48px;aspect-ratio:8/5;border:6px solid #fff;border-bottom:0;border-radius:10px 10px 0 0;background:repeating-linear-gradient(45deg,#fff2 0 1px,#0000 1px 14px),repeating-linear-gradient(-45deg,#fff2 0 1px,#0000 1px 14px),linear-gradient(#0000 70%,#168a4a 70%);box-shadow:0 12px 40px #0008;display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr)}
+#goal button{background:none;border:1px solid #fff2;border-radius:0}
+#goal button:active{background:#c8ff4d55}
+#keeper,#ball{position:absolute;pointer-events:none;transition:.45s cubic-bezier(.2,.8,.3,1);transform:translate(-50%,-50%);line-height:1}
+#keeper{width:18%;height:42%;background:linear-gradient(#ffb02e,#ff4d5e);border-radius:40% 40% 10px 10px;box-shadow:0 6px 16px #0007}
+#ball{font-size:40px;filter:drop-shadow(0 6px 4px #0009)}
+#msg{font-size:1.5rem;font-weight:800;min-height:2em}
+#dots{letter-spacing:8px;font-size:1.4rem;min-height:1.8em}
+@media(prefers-reduced-motion:reduce){#keeper,#ball{transition:none}}
+#view{margin:12px 0;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#10233f}#view canvas{display:block}
+#zones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#zones button{font-size:1.6rem}
+#view{border:1px solid #fff3;box-shadow:0 0 40px #3b82f655}
+#zones button,#again{background:#ffffff1a;color:#fff;border:1px solid #fff3;backdrop-filter:blur(8px)}
+#zones button:active{background:var(--y);color:#07142b}
+#again{background:var(--y);color:#07142b}
+@media(orientation:landscape){
+main{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 240px;column-gap:12px;padding:8px 12px;align-content:start}
+main>*{grid-column:2;margin:3px 0}h1{display:none}
+#view{grid-column:1;grid-row:1/span 20;aspect-ratio:auto;height:calc(100vh - 24px);position:sticky;top:8px;margin:0;align-self:start}
+p{font-size:.85rem}#cash{display:inline;font-size:1.3rem}
+input,button{padding:6px}#zones{gap:4px}#zones button{font-size:1.2rem}
+#msg{font-size:1.1rem;min-height:1.5em}#dots{font-size:1rem;min-height:1.4em}}
+[hidden]{display:none!important}
+/* STADIUM X visual refresh */
+:root{--y:#c9ff4a;background:#050b16}
+body{background:radial-gradient(ellipse at 50% -15%,#244c76 0,#101e35 42%,#050b16 78%);font-family:Outfit,system-ui,sans-serif}
+.screen{max-width:920px;padding:18px 20px 28px}
+.home{text-align:left;min-height:100svh;position:relative;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 22px;border-bottom:1px solid #ffffff18}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.12rem;font-weight:800;letter-spacing:2px}.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--y);color:#071321;font-size:1.35rem}.brand-lite{color:var(--y)}
+.live-pill{font-size:.65rem;letter-spacing:1px;color:#b8c7d9;border:1px solid #ffffff25;border-radius:30px;padding:8px 11px}.live-pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#9dff58;margin-right:6px;box-shadow:0 0 10px #9dff58}
+.hero{position:relative;padding:42px 4px 34px;min-height:260px;overflow:hidden}.eyebrow,.section-label{font-size:.68rem;letter-spacing:2.5px;color:var(--y);font-weight:800}.hero h1{font-size:clamp(2.5rem,8vw,5rem);line-height:.98;letter-spacing:-2px;margin:15px 0;position:relative;z-index:1}.hero h1 em{font-style:normal;color:var(--y)}.hero p{font-size:1rem;color:#b9c7d8;max-width:380px;line-height:1.5;position:relative;z-index:1}.hero-ball{position:absolute;right:2%;top:22px;font-size:clamp(8rem,28vw,15rem);opacity:.14;transform:rotate(-18deg);filter:drop-shadow(0 15px 25px #000)}
+.section-label{color:#aabbd0;margin:10px 0 13px}.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mode-card{min-height:205px;text-align:left;padding:20px;border-radius:20px;border:1px solid #ffffff20;display:flex;flex-direction:column;align-items:flex-start;gap:8px;position:relative;overflow:hidden;box-shadow:0 16px 35px #0005;transition:transform .18s,filter .18s}.mode-card:active{transform:scale(.98);filter:brightness(1.15)}.match-card{background:linear-gradient(135deg,#245d51,#102d34 75%);color:#fff}.pen-card{background:linear-gradient(135deg,#384c7b,#17223f 75%);color:#fff}.mode-icon{font-size:2rem}.mode-title{font-size:1.12rem;letter-spacing:1px}.mode-card small{color:#d2deeb;font-size:.82rem}.mode-card b{margin-top:auto;color:var(--y);font-size:.72rem;letter-spacing:1.1px}.mode-card b span{font-size:1.1rem;margin-left:6px}.feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0}.feature-row div{background:#ffffff0b;border:1px solid #ffffff12;border-radius:13px;padding:12px 8px;display:flex;align-items:center;justify-content:center;gap:8px}.feature-row b{font-size:1.15rem}.feature-row span{font-size:.64rem;letter-spacing:1px;color:#c5d1df;font-weight:800}.home-note{text-align:center;color:#71839a;font-size:.7rem;margin-top:24px}
+main{max-width:540px;padding:18px;background:#071321cc;border:1px solid #ffffff16;border-radius:22px;margin:14px auto;box-shadow:0 18px 50px #0006}main h1{font-size:1.8rem}main p{color:#c6d3e2}#cash{color:var(--y)}main input{background:#ffffff12;border:1px solid #ffffff28}main button{border-radius:12px}#view{aspect-ratio:4/3;background:#081a2b}#zones button{min-height:54px;font-size:1.8rem;border-radius:12px}#msg{font-size:1.25rem}#dots{letter-spacing:5px}
+#match .hud{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:linear-gradient(#030914bb,transparent)}#score{backdrop-filter:blur(10px);border:1px solid #ffffff20}#match .hud button{border-radius:10px;background:#071321d9;color:white;border:1px solid #ffffff45;padding:8px 12px}#stick{background:#07132188;border-color:#ffffff70;backdrop-filter:blur(5px)}#knob{background:var(--y);box-shadow:0 3px 12px #0008}#pad button{font-size:.78rem;font-weight:800;box-shadow:0 4px 15px #0006}#pad #kick{background:var(--y);color:#071321}#pad #pass{background:#e8f1ff;color:#071321}
+@media(max-width:520px){.screen{padding:12px 14px 22px}.hero{padding:34px 2px 28px;min-height:235px}.mode-grid{gap:10px}.mode-card{min-height:180px;padding:15px}.mode-title{font-size:.95rem}.feature-row span{font-size:.57rem}.home-note{font-size:.62rem}}
+@media(orientation:landscape){.home{max-width:1000px}.hero{padding:24px 4px 22px;min-height:190px}.hero h1{font-size:3rem}.mode-card{min-height:150px}.feature-row{margin:12px 0}}
+
+.screen{max-width:800px;margin:auto;padding:12px}.screen button{margin:5px 0}
+#field{display:block;margin:auto;max-width:100%;max-height:calc(100vh - 130px);touch-action:none;border-radius:12px}
+.row{display:flex;gap:8px}
+#match{position:fixed;inset:0;max-width:none;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#field{position:absolute;inset:0}
+.hud{position:absolute;top:env(safe-area-inset-top,0);left:0;right:0;display:flex;gap:6px;padding:8px;align-items:center}
+#match .hud button{width:auto;margin:0;padding:6px 10px}
+#score{flex:1;margin:0;font-weight:800;font-size:1rem;background:#07142bcc;border-radius:10px;padding:6px}
+#banner{position:absolute;top:30%;width:100%;font-size:3rem;font-weight:800;text-shadow:0 3px 10px #000;pointer-events:none}
+#stick{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:#0006;border:2px solid #fff8;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fffc;pointer-events:none}
+#pad{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:72px 72px;gap:8px}
+#match #pad button{height:64px;margin:0;border-radius:50%;padding:0;touch-action:none}
+</style>
+<style id="stadium-x-upgrade">
+/* STADIUM X — polish update */
+:root{--y:#d7ff55;--panel:#101d30;--muted:#aebed1}
+body{background:radial-gradient(ellipse at 50% 0%,#315a86 0,#101d32 38%,#040912 82%)}
+.topbar{position:relative}
+.brand{letter-spacing:2.4px;text-shadow:0 3px 18px #9dff5830}
+.brand-mark{box-shadow:0 0 24px #c9ff4a45;border-radius:13px}
+.live-pill{background:#07132188}
+.hero{padding-top:48px}
+.hero h1{font-size:clamp(2.8rem,9vw,5.6rem);text-shadow:0 8px 32px #0008}
+.hero p{font-size:1.04rem}
+.hero-ball{opacity:.19;filter:drop-shadow(0 12px 30px #b6ff5a35)}
+.mode-card{border-radius:23px;min-height:210px;box-shadow:0 18px 42px #0008,inset 0 1px #ffffff20}
+.match-card{background:linear-gradient(145deg,#28785e,#123b3d 72%,#102432)}
+.pen-card{background:linear-gradient(145deg,#5369a0,#26365e 72%,#17233b)}
+.mode-card:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.mode-card b{font-size:.75rem}
+.feature-row div{background:linear-gradient(145deg,#ffffff12,#ffffff05);box-shadow:inset 0 1px #ffffff12}
+main{border-radius:24px;background:linear-gradient(160deg,#10223aee,#071321f5);border:1px solid #ffffff25;box-shadow:0 22px 65px #0009}
+main h1{letter-spacing:-.5px}
+main button{box-shadow:0 5px 18px #0004}
+#view{border-radius:18px;box-shadow:0 14px 40px #0008}
+#zones button{min-height:62px}
+#zones button:active,#pad button:active{transform:scale(.95)}
+#score{background:#071321e8;border:1px solid #ffffff30}
+#banner{font-size:clamp(2rem,8vw,4rem);text-shadow:0 4px 18px #000}
+#stick{box-shadow:0 8px 25px #0008}
+#pad button{border:1px solid #ffffff45}
+#pad #kick{box-shadow:0 0 22px #d7ff5540}
+.home-note{letter-spacing:.3px}
+@media(max-width:520px){
+ .hero{padding-top:38px}
+ .mode-card{min-height:176px}
+ .feature-row div{padding:10px 4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mode-card{transition:transform .18s ease,box-shadow .18s ease}
+ .mode-card:hover{transform:translateY(-3px);box-shadow:0 22px 48px #0009}
+}
+</style>
+
+</head><body><div id="menu" class="screen home">
+<header class="topbar"><div class="brand"><span class="brand-mark">⚽</span><span>STADIUM<span class="brand-lite">X</span></span></div><span class="live-pill"><i></i> OFFLINE MODE</span></header>
+<section class="hero"><div class="eyebrow">SEZON NOU · 2026</div><h1>VIV <em>FOUTBÒL.</em><br>JWE POU VIKTWA.</h1><p>Antre sou teren an, pran kontwòl ekip ou epi make gòl.</p><div class="hero-ball">⚽</div></section>
+<div class="section-label">CHWAZI MÒD OU</div>
+<div class="mode-grid"><button class="mode-card match-card" data-go="match"><span class="mode-icon">🏟️</span><span class="mode-title">MATCH RAPID</span><small>4 kont 4 · Kont IA</small><b>JWЕ KOUNYE A <span>→</span></b></button><button class="mode-card pen-card" data-go="pen"><span class="mode-icon">🥅</span><span class="mode-title">RÈN PENALTI</span><small>5 tir · Gadyen IA</small><b>KÒMANSE <span>→</span></b></button></div>
+<div class="feature-row"><div><b>⚡</b><span>AKSYON</span></div><div><b>🎮</b><span>KONTWÒL</span></div><div><b>🏆</b><span>DEFI</span></div></div>
+<p class="home-note">STADIUM X · Vèsyon demo · Pa bezwen koneksyon pou jwe apre chajman</p>
+</div>
+<div id="match" class="screen" hidden><div id="field"></div>
+<div class="hud"><p id="score"></p><button id="replay">↻</button><button data-go="menu">Meni</button></div><div id="banner"></div>
+<div id="stick" aria-label="Joystick"><div id="knob"></div></div>
+<div id="pad"><button id="swap">Chanje</button><button id="tackle">Takle</button><button id="pass">Pas</button><button id="kick">Tire</button><span></span><button id="sprint">Kouri</button></div></div>
+<main hidden><button data-go="menu">Meni</button>
+<h1>Jwèt penalti</h1>
+<input id="team" placeholder="Ekri non ekip ou" maxlength="24" aria-label="Non ekip ou">
+<p>Lajan demo (pa vrè lajan): <b id="cash">1000</b></p>
+<label>Paryaj pou chak tir<input id="bet" type="number" inputmode="numeric" min="1" value="50"></label>
+<div id="view"></div>
+<div id="zones"></div>
+<div id="msg" aria-live="polite">Chwazi kote w vle tire a</div>
+<div id="dots"></div>
+<button id="again">Rekòmanse</button>
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),T=THREE,view=$('view');
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,4/3,.1,100);
+cam.position.set(2,3.8,14);cam.lookAt(0,1,2);
+let ren;try{ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(ren.domElement)}catch(e){view.textContent='Telefòn sa a pa ka montre 3D, men ou ka jwe toujou.'}
+scene.add(new T.HemisphereLight(0xffffff,0x224422,.9));const sun=new T.DirectionalLight(0xffffff,.6);sun.position.set(4,8,8);scene.add(sun);
+function mesh(g,c,x,y,z,to=scene){const m=new T.Mesh(g,new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);to.add(m);return m}
+const box=(w,h,d)=>new T.BoxGeometry(w,h,d),ball3=r=>new T.SphereGeometry(r,20,16),cyl=(r,h)=>new T.CylinderGeometry(r,r*.85,h,12);
+mesh(box(30,.1,30),0x1b8a4c,0,-.05,4);
+for(const x of[-3.7,3.7])mesh(cyl(.09,2.6),0xffffff,x,1.3,0);
+mesh(box(7.5,.16,.16),0xffffff,0,2.6,0);
+for(let x=-3.5;x<=3.5;x+=.5)mesh(box(.02,2.6,.02),0x99aacc,x,1.3,-1);
+for(let y=.4;y<2.6;y+=.4)mesh(box(7.4,.02,.02),0x99aacc,0,y,-1);
+scene.background=new T.Color(0x0b1a38);
+for(let i=0;i<500;i++)mesh(box(.22,.22,.22),[0xff4d5e,0xffd23f,0x3b82f6,0xffffff][i%4],(i%50)*.6-14.7,.4+Math.floor(i/50)*.42,-7-Math.floor(i/50)*.5);
+for(let z=1;z<12;z+=3)mesh(box(30,.02,1.5),0x21995a,0,.01,z);
+for(const x of[-9,9]){mesh(cyl(.12,8),0x8899aa,x,4,-6);mesh(box(2,.8,.2),0xffffee,x,8,-6).material.emissive.set(0xffffcc)}
+function limb(parent,x,y,len,r,c,end){const g=new T.Group();g.position.set(x,y,0);parent.add(g);mesh(cyl(r,len),c,0,-len/2,0,g);mesh(ball3(r*1.25),end,0,-len,0,g);return g}
+function player(shirt,shorts,skin,glove){const g=new T.Group();scene.add(g);
+mesh(cyl(.34,.8),shirt,0,1.35,0,g);mesh(box(.62,.25,.38),shorts,0,.9,0,g);
+mesh(ball3(.25),skin,0,2.02,0,g);mesh(ball3(.26),0x151010,0,2.1,.03,g).scale.set(1,.7,1);
+g.legs=[-.18,.18].map(x=>limb(g,x,.85,.75,.13,skin,0x111111));
+g.arms=[-.45,.45].map(x=>limb(g,x,1.65,.7,.1,shirt,glove));return g}
+const shooter=player(0x2563eb,0xffffff,0x8d5524,0x8d5524),keeper=player(0xffa21f,0x111111,0x6b3e1c,0xc8ff4d);
+const ball=mesh(ball3(.24),0xffffff,0,.24,7);
+for(const v of[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]])mesh(ball3(.08),0x111111,v[0]*.18,v[1]*.18,v[2]*.18,ball);
+const draw=()=>ren&&ren.render(scene,cam);
+function size(){if(ren){const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}}
+function pose(){shooter.position.set(-.7,0,8.2);shooter.rotation.y=Math.PI-.3;shooter.legs[1].rotation.x=0;
+keeper.position.set(0,0,.3);keeper.rotation.z=0;keeper.arms[0].rotation.z=-1.3;keeper.arms[1].rotation.z=1.3;
+ball.position.set(0,.24,7);ball.rotation.x=0;draw()}
+let shots=0,score=0,busy=false,cash=1000;
+function ready(){busy=false;pose()}
+function reset(){shots=score=0;cash=1000;$('cash').textContent=cash;$('dots').textContent='';$('msg').textContent='Chwazi kote w vle tire a';ready()}
+function animate(i,k,done){const x=(i%3-1)*2.7,y=i<3?2:.4,kx=(k%3-1)*2.3,save=k===i;let start;
+requestAnimationFrame(function step(now){start=start||now;const t=Math.min((now-start)/1100,1),run=Math.min(t/.3,1),f=Math.max((t-.3)/.7,0);
+shooter.position.set(-.7+.4*run,0,8.2-.7*run);shooter.legs[1].rotation.x=t<.3?-run*1.1:1.2;
+const bz=save?.7:-.8;ball.position.set(x*f,.24+(y-.24)*f+Math.sin(f*Math.PI)*.4,7+(bz-7)*f);ball.rotation.x=-f*14;
+const d=Math.min(f*1.3,1),side=k%3-1;keeper.position.x=kx*d*(side?.7:1);keeper.position.y=(k<3?.6:0)*d;keeper.rotation.z=-side*(k<3?.9:1.35)*d;
+if(!side){keeper.arms[0].rotation.z=-2.6*d-1.3*(1-d);keeper.arms[1].rotation.z=-keeper.arms[0].rotation.z}
+draw();t<1?requestAnimationFrame(step):done()})}
+function shoot(i){if(busy||shots>=5)return;const bet=Math.floor(+$('bet').value);
+if(!(bet>=1&&bet<=cash)){$('msg').textContent=cash<1?'Lajan demo a fini. Peze Rekòmanse':'Parye ant 1 ak '+cash;return}
+busy=true;const k=Math.random()<.35?i:Math.floor(Math.random()*6),ok=k!==i,win=Math.floor(bet*.8);$('msg').textContent='…';
+animate(i,k,()=>{shots++;if(ok)score++;cash+=ok?win:-bet;$('cash').textContent=cash;$('dots').textContent+=ok?'🟢':'🔴';$('msg').textContent=ok?'Gòl! +'+win:'Gadyen an kenbe l! -'+bet;
+setTimeout(()=>{if(shots<5)ready();else{const n=$('team').value.trim()||'Ekip ou';$('msg').textContent=n+': '+score+'/5 '+(score>=3?'Ou genyen! 🏆':'Eseye ankò')}},1100)})}
+['↖','↑','↗','↙','↓','↘'].forEach((a,i)=>{const b=document.createElement('button');b.textContent=a;b.setAttribute('aria-label','Tire nan zòn '+(i+1));b.onclick=()=>shoot(i);$('zones').appendChild(b)});
+$('again').style.marginTop='8px';$('again').onclick=()=>{if(!busy||shots===5)reset()};
+addEventListener('resize',size);ready();size();
+</script><script>
+(()=>{const cv=$('field');let jx=0,jy=0,run=false;let us,them,b,g=[0,0],left,last,raf,aim=null,me,wait=0;const keys={};
+function kickoff(){const f=(x,y,t,gk)=>({x,y,hx:x,hy:y,t,gk,cd:0});
+us=[f(40,250,0,1),f(200,140,0),f(200,360,0),f(340,250,0)];them=[f(760,250,1,1),f(600,140,1),f(600,360,1),f(470,250,1)];
+b={x:400,y:250,vx:0,vy:0};me=us[3];aim=null}
+function start(){g=[0,0];left=90;kickoff();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop)}
+function go(p,x,y,v,dt){const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d>3){const m=Math.min(d,v*dt);p.x+=dx/d*m;p.y+=dy/d*m}}
+function hit(p,x,y,v){const d=Math.hypot(x-b.x,y-b.y)||1;b.vx=(x-b.x)/d*v;b.vy=(y-b.y)/d*v;p.cd=.4}
+const near=(t)=>t.filter(p=>!p.gk).sort((a,z)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(z.x-b.x,z.y-b.y))[0];
+function step(dt){if(wait>0){wait-=dt;if(wait<=0)kickoff();return}
+left=Math.max(0,left-dt);
+const kx=jx+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=jy+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
+if(!aim&&!kx&&!ky)me=near(us);
+if(aim)go(me,aim.x,aim.y,170,dt);else if(kx||ky)go(me,me.x+kx*50,me.y+ky*50,run?235:170,dt);
+for(const t of[us,them]){const n=near(t);for(const p of t){p.cd-=dt;
+if(p.gk)go(p,p.hx,Math.max(190,Math.min(310,b.y)),100,dt);
+else if(p!==me){if(p===n&&t===them)go(p,b.x+8,b.y,130,dt);else go(p,p.hx+(b.x-400)*.45,p.hy+(b.y-250)*.3,110,dt)}
+if(p.cd<=0&&Math.hypot(p.x-b.x,p.y-b.y)<22){
+if(p.gk)hit(p,p.t?300:500,100+Math.random()*300,330);
+else if(p.t){if(p.x<280)hit(p,0,205+Math.random()*90,390);else{hit(p,p.x-100,b.y+(250-b.y)*.3+Math.random()*80-40,190);p.cd=.2}}
+else{me=p;hit(p,p.x+(kx||ky?kx:1)*9,p.y+ky*9,run?250:190);p.cd=.15}}}}
+b.x+=b.vx*dt;b.y+=b.vy*dt;const fr=Math.pow(.45,dt);b.vx*=fr;b.vy*=fr;
+if(b.y<10||b.y>490){b.vy*=-1;b.y=Math.max(10,Math.min(490,b.y))}
+if(b.x<10||b.x>790){if(b.y>190&&b.y<310){g[b.x<10?1:0]++;wait=1.5}else{b.vx*=-1;b.x=Math.max(10,Math.min(790,b.x))}}}
+const ms=new T.Scene();ms.background=new T.Color(0x0b1a38);let r3,mc=new T.PerspectiveCamera(42,2,.1,200),models=[],mball,ring;
+function build(){try{r3=new T.WebGLRenderer({antialias:true});r3.setPixelRatio(Math.min(devicePixelRatio,2));cv.appendChild(r3.domElement)}catch(e){cv.textContent='Telefòn sa a pa ka montre 3D.';return}
+ms.add(new T.HemisphereLight(0xffffff,0x224422,.9));const l=new T.DirectionalLight(0xffffff,.6);l.position.set(8,15,10);ms.add(l);
+const bx=(w,h,d,col,x,y,z)=>mesh(box(w,h,d),col,x,y,z,ms);
+for(let i=0;i<10;i++)bx(4,.1,29,i%2?0x17884a:0x1d9a55,i*4-18,-.05,0);
+for(const z of[-12.5,12.5])bx(40,.02,.15,0xffffff,0,.02,z);for(const x of[-20,0,20])bx(.15,.02,25,0xffffff,x,.02,0);
+const o=mesh(new T.RingGeometry(2.9,3.05,48),0xffffff,0,.03,0,ms);o.rotation.x=-Math.PI/2;
+for(const x of[-20,20]){for(const z of[-3,3])bx(.2,2.8,.2,0xffffff,x,1.4,z);bx(.2,.2,6,0xffffff,x,2.8,0);for(let z=-3;z<=3;z+=.6)bx(.03,2.8,.03,0x99aacc,x*1.07,1.4,z)}
+for(let i=0;i<600;i++)bx(.4,.4,.4,[0xff4d5e,0xffd23f,0x3b82f6,0xffffff][(i*7)%4],(i%100)*.5-25,.5+Math.floor(i/100)*.8,-15-Math.floor(i/100));
+for(let i=0;i<8;i++){const k=i%4===0,m=player(k?0xffa21f:i<4?0x2563eb:0xff4d5e,i<4?0xffffff:0x111111,0x8d5524,0x8d5524);ms.add(m);models.push(m)}
+mball=mesh(ball3(.3),0xffffff,0,.3,0,ms);for(const v of[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]])mesh(ball3(.1),0x111111,v[0]*.23,v[1]*.23,v[2]*.23,mball);
+ring=mesh(new T.RingGeometry(.7,.9,32),0xc8ff4d,0,.05,0,ms);ring.rotation.x=-Math.PI/2}
+function fit(){if(!r3)return;const w=cv.clientWidth,h=cv.clientHeight;r3.setSize(w,h);mc.aspect=w/h;mc.fov=w<h?70:42;mc.updateProjectionMatrix()}
+let camx=0;
+function draw(){$('banner').textContent=!left?(g[0]>g[1]?'Ou genyen! 🏆':g[0]<g[1]?'Ou pèdi':'Match nil'):wait>0?'GÒL!':'';
+$('score').textContent=($('team').value.trim()||'Ekip ou')+' '+g[0]+' - '+g[1]+' CPU | '+Math.ceil(left)+' s';
+if(!r3)return;const X=x=>(x-400)/20,Z=y=>(y-250)/20;
+[...us,...them].forEach((p,i)=>{const m=models[i],dx=X(p.x)-m.position.x,dz=Z(p.y)-m.position.z,d=Math.hypot(dx,dz);
+if(d>.01&&d<3){m.rotation.y=Math.atan2(-dx,-dz);m.step=(m.step||0)+d*3}const a=d>.01?Math.sin(m.step||0)*.9:0;
+m.legs[0].rotation.x=a;m.legs[1].rotation.x=-a;m.arms[0].rotation.x=-a;m.arms[1].rotation.x=a;m.position.set(X(p.x),0,Z(p.y))});
+mball.position.set(X(b.x),.3,Z(b.y));mball.rotation.z-=b.vx*.001;mball.rotation.x+=b.vy*.001;ring.position.set(X(me.x),.05,Z(me.y));
+camx+=(X(b.x)*.8-camx)*.08;mc.position.set(camx,11,Z(b.y)*.3+17);mc.lookAt(camx,0,Z(b.y)*.4);r3.render(ms,mc)}
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;if(left>0)step(dt);draw();if(left>0)raf=requestAnimationFrame(loop)}
+const st=$('stick'),kn=$('knob');let sid=null;
+function move(e){const r=st.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const d=Math.max(1,Math.hypot(x,y));jx=x/d;jy=y/d;kn.style.transform=`translate(${jx*35}px,${jy*35}px)`}
+function drop(){sid=null;jx=jy=0;kn.style.transform=''}
+st.onpointerdown=e=>{sid=e.pointerId;st.setPointerCapture(sid);move(e)};st.onpointermove=e=>{if(e.pointerId===sid)move(e)};st.onpointerup=st.onpointercancel=drop;
+$('sprint').onpointerdown=e=>{run=true;e.target.setPointerCapture(e.pointerId)};$('sprint').onpointerup=$('sprint').onpointercancel=()=>run=false;
+$('swap').onpointerdown=()=>{const l=us.filter(p=>!p.gk&&p!==me);me=near(l)};
+$('tackle').onpointerdown=()=>{if(!left||wait>0||me.cd>.5)return;const d=Math.hypot(b.x-me.x,b.y-me.y);if(d<75){go(me,b.x,b.y,d,1);hit(me,800,b.y,200);them.forEach(p=>p.cd=Math.max(p.cd,.6))}me.cd=.5};
+addEventListener('resize',()=>{if(!$('match').hidden)fit()});
+function act(shot){if(!left||wait>0||Math.hypot(me.x-b.x,me.y-b.y)>45)return;
+if(shot)hit(me,800,215+Math.random()*70,430);else{const m=us.filter(p=>p!==me&&!p.gk).sort((a,z)=>z.x-a.x)[0];hit(me,m.x,m.y,320)}}
+$('kick').onpointerdown=()=>act(true);$('pass').onpointerdown=()=>act(false);$('replay').onclick=start;
+onkeydown=e=>{if($('match').hidden)return;keys[e.key]=1;if(e.key===' ')act(true);if(e.key==='p')act(false);if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault()};onkeyup=e=>keys[e.key]=0;
+document.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{const v=el.dataset.go;cancelAnimationFrame(raf);
+$('menu').hidden=v!=='menu';$('match').hidden=v!=='match';document.querySelector('main').hidden=v!=='pen';if(v==='match'){if(!r3)build();fit();start();try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}if(v==='pen')size()})})();
+</script>
+</body></html>
